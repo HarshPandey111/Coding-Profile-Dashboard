@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Coding Profile Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #e0eafc, #cfdef3);
+            padding: 30px;
+            margin: 0;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        form {
+            background-color: #ffffff;
+            padding: 20px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto 40px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            outline: none;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 25px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h3 {
+            margin-top: 0;
+            font-size: 22px;
+            color: #444;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f7f7f7;
+            color: #333;
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Coding Profile Dashboard</h2>
+
+    <form action="/dashboard" method="post">
+        <label>LeetCode Username:</label>
+        <input type="text" name="leetcode" required>
+        <label>Codeforces Handle:</label>
+        <input type="text" name="codeforces" required>
+        <label>CodeChef Username:</label>
+        <input type="text" name="codechef" required>
+        <button type="submit">🚀 Fetch Stats</button>
+    </form>
+
+    <!-- LeetCode Section -->
+    <div th:if="${leetcode != null}" class="section">
+        <h3>💡 LeetCode Stats</h3>
+        <div th:if="${leetcode['error']} != null" class="error">
+            <b th:text="${leetcode['error']}"></b>
+        </div>
+        <table th:if="${leetcode['username']} != null">
+            <tr><th>User</th><td th:text="${leetcode['username']}"></td></tr>
+            <tr><th>Real Name</th><td th:text="${#maps.containsKey(leetcode, 'profile') ? leetcode['profile']['realName'] : ''}"></td></tr>
+            <tr><th>Ranking</th><td th:text="${#maps.containsKey(leetcode, 'profile') ? leetcode['profile']['ranking'] : ''}"></td></tr>
+            <tr><th>Reputation</th><td th:text="${#maps.containsKey(leetcode, 'profile') ? leetcode['profile']['reputation'] : ''}"></td></tr>
+            <tr><th>Easy/Medium/Hard</th>
+                <td>
+                    <span th:if="${#maps.containsKey(leetcode, 'submitStats') and #maps.containsKey(leetcode['submitStats'], 'acSubmissionNum')}">
+                        <span th:text="${#lists.size(leetcode['submitStats']['acSubmissionNum']) > 0 ? leetcode['submitStats']['acSubmissionNum'][0]['count'] : ''}"></span> /
+                        <span th:text="${#lists.size(leetcode['submitStats']['acSubmissionNum']) > 1 ? leetcode['submitStats']['acSubmissionNum'][1]['count'] : ''}"></span> /
+                        <span th:text="${#lists.size(leetcode['submitStats']['acSubmissionNum']) > 2 ? leetcode['submitStats']['acSubmissionNum'][2]['count'] : ''}"></span>
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Codeforces Section -->
+    <div th:if="${codeforces != null}" class="section">
+        <h3>⚙️ Codeforces Stats</h3>
+        <div th:if="${codeforces['error']} != null" class="error">
+            <b th:text="${codeforces['error']}"></b>
+        </div>
+        <table th:if="${codeforces['result']} != null">
+            <tr><th>Handle</th><td th:text="${codeforces['result'][0]['handle']}"></td></tr>
+            <tr><th>Rating</th><td th:text="${codeforces['result'][0]['rating']}"></td></tr>
+            <tr><th>Max Rating</th><td th:text="${codeforces['result'][0]['maxRating']}"></td></tr>
+            <tr><th>Rank</th><td th:text="${codeforces['result'][0]['rank']}"></td></tr>
+        </table>
+    </div>
+
+    <!-- CodeChef Section -->
+    <div th:if="${codechef != null}" class="section">
+        <h3>🍛 CodeChef Stats</h3>
+        <div th:if="${codechef['error']} != null" class="error">
+            <b th:text="${codechef['error']}"></b>
+        </div>
+        <table th:if="${codechef['rating']} != null">
+            <tr><th>Handle</th><td th:text="${codechef['handle']}"></td></tr>
+            <tr><th>Rating</th><td th:text="${codechef['rating']}"></td></tr>
+            <tr><th>Stars</th><td th:text="${codechef['stars']}"></td></tr>
+        </table>
+    </div>
+</body>
+</html>
